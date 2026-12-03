@@ -15,6 +15,7 @@
 
 //GitHub specific settings
 ifdef::env-github[]
+:imagesdir: ../images
 :tip-caption: :bulb:
 :note-caption: :information_source:
 :important-caption: :heavy_exclamation_mark:
@@ -49,7 +50,7 @@ Date created: June 24, 2024
 
 Last updated: {build-date}
 
-Based on commit: https://github.com/HUPO-PSI/mzIdentML/commit/{commit-hash}[{commit-hash}] - https://github.com/HUPO-PSI/mzIdentML/commits/master/specification_document/specdoc1_3/asciidoc/crosslinking_ext.adoc[Commit History]
+Based on commit: https://github.com/HUPO-PSI/mzIdentML/commit/{commit-hash}[{commit-hash}] - https://github.com/HUPO-PSI/mzIdentML/commits/master/docs/mzidentml/modules/developers/pages/crosslinking.adoc[Commit History]
 
 The current version of this document is: {document-version}
 

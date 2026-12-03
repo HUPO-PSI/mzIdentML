@@ -15,6 +15,7 @@
 
 //GitHub specific settings
 ifdef::env-github[]
+:imagesdir: ../images
 :tip-caption: :bulb:
 :note-caption: :information_source:
 :important-caption: :heavy_exclamation_mark:
@@ -42,7 +43,7 @@ Date created: June 24, 2024
 
 Last updated: {build-date}
 
-Based on commit: https://github.com/HUPO-PSI/mzIdentML/commit/{commit-hash}[{commit-hash}] - https://github.com/HUPO-PSI/mzIdentML/commits/master/specification_document/specdoc1_3/asciidoc/mzidentml.adoc[Commit History]
+Based on commit: https://github.com/HUPO-PSI/mzIdentML/commit/{commit-hash}[{commit-hash}] - https://github.com/HUPO-PSI/mzIdentML/commits/master/docs/mzidentml/modules/developers/pages/specification.adoc[Commit History]
 
 The current version of this document is: {document-version}
 
@@ -186,9 +187,7 @@ Terms that need to be qualified with units are denoted by having a â€œhas_unitsâ
 // todo - are these mapping files maintained?
 The details of which terms are allowed or required in a given schema section is reported in the mapping file (<<validation-of-controlled-vocabulary-terms>>).
 
-// todo - sourceforge mailing lists?
-As recommended by the PSI CV guidelines, psi-ms.obo should be dynamically maintained _via_ the psidev-ms-vocab@lists.sourceforge.net mailing list that allows any user to request new terms, in agreement with the community involved.
-Once a consensus is reached among the community the new terms are added within a few business days.
+The PSI-MS CV is maintained by the PSI Mass Spectrometry Working Group via issues and pull requests at the GitHub repository https://github.com/HUPO-PSI/psi-ms-CV.
 
 In general, modifications SHOULD be sourced from Unimod (http://www.unimod.org/obo/unimod.obo) where possible.
 For encoding crosslinking results, the XLMOD-CV SHOULD be used (https://raw.githubusercontent.com/HUPO-PSI/mzIdentML/master/cv/XLMOD.obo), unless suitable terms can be obtained from Unimod at a later date.
@@ -661,7 +660,7 @@ Figure 3. The encoding for chromosomal coordinates in mzIdentML in support of pr
 Example files demonstrating the different uses cases have been developed and are available from the following location: https://github.com/HUPO-PSI/mzIdentML/tree/master/examples[https://github.com/HUPO-PSI/mzIdentML/tree/master/examples].
 The sub-folder names indicate the features of the format being used in each example.
 
-include::model-in-xml-schema.adoc[]
+include::_model-in-xml-schema.adoc[]
 
 [[specific-comments-on-schema]]
 == Specific Comments on schema

@@ -1,77 +1,107 @@
 name: Spec Build Workflow
-# This workflow triggers on direct pushes to master or PRs
+# Builds the Antora documentation site from every v* branch (released versions,
+# e.g. v1.3.0, and the version in development, e.g. v1.3.1-dev), each with its
+# own specification PDF/DOCX, then publishes it to GitHub Pages.
+#
+# A push to any v* branch rebuilds and redeploys the whole site. A pull request
+# into a v* branch builds the site with the PR's changes in place of that branch.
+# release.yml calls this workflow (workflow_call) after creating a release's
+# branches: pushes made with GITHUB_TOKEN do not trigger the push event.
 on:
   push:
     branches:
-      - master
+      - 'v*'
   pull_request:
     branches:
-      - master
+      - 'v*'
   workflow_dispatch:
   workflow_call:
-env:
-  DOC_IN: "${{ github.workspace }}/specification_document/specdoc1_3/asciidoc"
-  # referencing $DOC_IN did not want to work, maybe there is a better way
-  DOC_OUT: "${{ github.workspace }}/specification_document-releases/specdoc1_3/output"
-  DOC_FILE: 'mzidentml.adoc'
+
+permissions:
+  contents: read
 
 jobs:
-  build-spec:
-    runs-on: '${{ matrix.os }}'
-    strategy:
-      matrix:
-        os:
-          - ubuntu-22.04
+  # ---------------------------------------------------------------------------
+  # Build the specification PDF/DOCX of every v* branch and the Antora site.
+  # ---------------------------------------------------------------------------
+  build-site:
+    name: Build documentation site
+    runs-on: ubuntu-24.04
+
     steps:
-      - name: Set Build timestamp
-        run: |
-          echo "BUILD_DATE=$(date -u)" >> $GITHUB_ENV 
-      - uses: actions/checkout@v2
-      - run: sudo apt-get update -qq
-      - run: sudo apt-get install -y pandoc
-      - run: mkdir -p output
-      - run: 'docker pull asciidoctor/docker-asciidoctor:1'
-      - name: Build spec doc outputs
-        run: |
-          ./build-docs.sh -i "$DOC_IN" -o "$DOC_OUT" -c "$GITHUB_SHA" -d "$BUILD_DATE" -f "$DOC_FILE" -r
-        shell: bash
-      - name: Build crosslinking extension doc
-        run: |
-          ./build-docs.sh -i "$DOC_IN" -o "$DOC_OUT" -c "$GITHUB_SHA" -d "$BUILD_DATE" -f "crosslinking_ext.adoc" -r
-        shell: bash
-      - run: mkdir output/1_3-mzidentml-release
-      - run: cp -v -R $DOC_OUT/* output/1_3-mzidentml-release
-      - run: mkdir -p output/1_3-mzidentml-release/img
-      - run: cp -v -R $DOC_OUT/img/* output/1_3-mzidentml-release/img
-      - run: cp -R specification_document/specdoc1_3/schema_html output/1_3-mzidentml-release/
-      - name: Convert README to index.html
-        run: |
-          cp specification_document/specdoc1_3/asciidoc/asciidoctor-default.css output/1_3-mzidentml-release/
-          pandoc README.md -o output/1_3-mzidentml-release/index.html --standalone --css=asciidoctor-default.css --metadata title="mzIdentML"
-      - name: Archive document build output
-        uses: actions/upload-artifact@v4
+      - name: Checkout repository (full history)
+        uses: actions/checkout@v5
         with:
-          name: output artefacts
-          path: |
-            output/1_3-mzidentml-release/*.pdf
-            output/1_3-mzidentml-release/*.html
-            output/1_3-mzidentml-release/*.docx
-      - name: Upload to GitHub Pages
+          fetch-depth: 0
+
+      - name: Create local branches for all v* branches
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # A pull request is checked out as a detached merge commit. Name it
+          # after the branch it targets, so the site shows the PR's changes as
+          # that version (Antora reads the current branch from the worktree).
+          if [ -n "$BASE_REF" ]; then
+            git checkout -B "$BASE_REF"
+          fi
+          for branch in $(git branch -r --list 'origin/v*' --format='%(refname:lstrip=3)'); do
+            git branch "$branch" "origin/$branch" 2>/dev/null || true
+          done
+          git branch --list 'v*'
+
+      - name: Install dependencies
+        # librsvg2-bin provides rsvg-convert, which pandoc shells out to when
+        # rasterising SVG figures for DOCX output.  Without it the SVG is
+        # embedded with no PNG fallback and renders blank outside recent Word.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y pandoc librsvg2-bin
+
+      - name: Pull Asciidoctor Docker image
+        run: docker pull asciidoctor/docker-asciidoctor:1
+
+      - name: Build each version's specification PDF/DOCX
+        run: scripts/prepare-versions.sh
+        shell: bash
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install Antora and extensions
+        run: npm ci
+
+      - name: Build Antora site
+        run: npx antora antora-playbook.yml
+
+      - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: output/1_3-mzidentml-release
+          path: build/site/
 
-  deploy-pages:
-    needs: build-spec
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+  deploy-site:
+    name: Deploy documentation to GitHub Pages
+    needs: build-site
+    # A merged PR also triggers a push to its v* branch, so deploying on push
+    # covers it. When release.yml calls this workflow the event is 'release'.
+    # The github-pages environment must allow deployments from v* branches and
+    # release tags (Settings → Environments → github-pages → Deployment branches
+    # and tags).
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+      url: ${{ steps.deploy.outputs.page_url }}
+
     steps:
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deploy
         uses: actions/deploy-pages@v4

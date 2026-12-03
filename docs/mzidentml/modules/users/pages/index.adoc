@@ -1,0 +1,166 @@
+= Tools Supporting mzIdentML
+:page-aliases: users:tools.adoc
+:page-editable: true
+
+TIP: Programming libraries for reading and writing mzIdentML in your own code
+(such as jmzIdentML, pyteomics, psims and mzR) are listed separately on the
+xref:developers:libraries.adoc[Libraries] page.
+
+[NOTE]
+====
+Support details change as tools are released, check each tool's own documentation
+for its current mzIdentML support.
+
+*Requesting changes or additions:* if your tool is missing or a row is inaccurate, please {page-edit-url}[request changes through GitHub] or
+https://github.com/HUPO-PSI/mzIdentML/issues[open an issue] describing the change.
+====
+
+[cols="3,2,2,3",options="header"]
+|===
+| Tool | Type | Import/Export | License
+
+| http://www.proteinmetrics.com/products/byonic/[Byonic]
+| Search
+| Export
+| https://www.proteinmetrics.com/pricing[pricing]
+
+| http://crux.ms/[Crux]
+| Search
+| Import & Export
+| https://github.com/crux-toolkit/crux-toolkit/blob/master/license.txt[Apache-2.0]
+
+| https://github.com/proteomicsyates/DTASelect2MzId[DTASelect2MzId]
+| IO
+| Export
+| https://github.com/proteomicsyates/DTASelect2MzId/blob/master/LICENSE[Apache-2.0]
+
+| https://sourceforge.net/projects/iquant/[Iquant]
+| Quant
+| Import
+| https://sourceforge.net/projects/iquant/[GPL-2.0]
+
+| http://jpostdb.org/[jPOST]
+| Database
+| Import
+| Free public repository
+
+| http://www.matrixscience.com/[Mascot]
+| Search & Quant
+| Export
+| https://www.matrixscience.com/licensing.html[licensing and quotes]
+
+| https://massive.ucsd.edu[MassIVE]
+| Database
+| Import
+| Free public repository
+
+| https://omics.pnl.gov/software/ms-gf[MS-GF+]
+| Search
+| Export
+| https://github.com/MSGFPlus/msgfplus/blob/master/LICENSE.txt[Custom]
+
+| https://github.com/Rappsilber-Laboratory/mzidentml-reader[mzidentml-reader]
+| IO
+| Import
+| https://github.com/Rappsilber-Laboratory/mzidentml-reader[Apache-2.0]
+
+| https://github.com/PGB-LIV/mzidlib[mzidLibrary]
+| Post-processing
+| Import & Export
+| https://github.com/PGB-LIV/mzidlib/blob/master/LICENSE.txt[Apache-2.0]
+
+| https://www.openms.de/[OpenMS]
+| Pipeline
+| Import & Export
+| https://github.com/OpenMS/OpenMS/blob/develop/LICENSE[BSD-3-Clause]
+
+| https://github.com/smdb21/PACOM/wiki[PACom] (Proteomics Assay Comparator)
+| Integration, visualisation, comparison
+| Import
+| https://github.com/smdb21/PACOM/blob/master/PACom/LICENSE[Apache-2.0]
+
+| https://github.com/akrogp/EhuBio/wiki/Panalyzer[PAnalyzer]
+| Grouping
+| Import & Export
+| https://github.com/akrogp/EhuBio/blob/master/LICENSE[GPL-2.0]
+
+| http://www.bioinfor.com/[PEAKS]
+| Search & Quant
+| Export
+| https://www.bioinfor.com/price-inquiry/[price inquiry]
+
+| http://compomics.github.io/projects/peptide-shaker.html[PeptideShaker]
+| Post-processing
+| Import & Export
+| https://github.com/compomics/peptide-shaker/blob/master/pom.xml[Apache-2.0]
+
+| https://bioconductor.org/packages/3.12/bioc/html/PGA.html[PGA]
+| Proteogenomics
+| Import
+| https://github.com/bioc/PGA/blob/devel/DESCRIPTION[GPL-2.0]
+
+| https://github.com/mpc-bioinformatics/pia[PIA]
+| Grouping
+| Import & Export
+| https://github.com/mpc-bioinformatics/pia/blob/master/LICENSE[BSD-3-Clause]
+
+| https://www.ebi.ac.uk/pride/archive/[PRIDE]
+| Database
+| Import
+| Free public repository
+
+| https://github.com/PRIDE-Toolsuite/pride-inspector[PRIDE Inspector]
+| Visualisation
+| Import
+| https://github.com/PRIDE-Toolsuite/pride-inspector#license[Apache-2.0]
+
+| http://www.nonlinear.com/progenesis/qi-for-proteomics/[Progenesis QI for proteomics]
+| Quant
+| Import
+|
+
+| http://www.waters.com/waters/en_GB/ProteinLynx-Global-SERVER-%28PLGS%29/nav.htm?cid=513821&locale=en_GB[ProteinLynx Global Server]
+| Search & Quant
+| Export
+|
+
+| https://sciex.com/products/software/proteinpilot-software[ProteinPilot]
+| Search & Quant
+| Export
+|
+
+| https://www.thermofisher.com/uk/en/home/industrial/mass-spectrometry/liquid-chromatography-mass-spectrometry-lc-ms/lc-ms-software/multi-omics-data-analysis/proteome-discoverer-software.html[Proteome Discoverer]
+| Analysis
+| Export
+|
+
+| http://www.proteomesoftware.com/products/scaffold/[Scaffold]
+| Search & Quant
+| Import & Export
+| https://www.proteomesoftware.com/pricing[pricing]
+
+| http://patternlabforproteomics.org/sim-xl/[SIM-XL] (Spectrum Identification Machine for Cross-Linked Peptides)
+| Search
+| Export
+|
+
+| https://skyline.ms[Skyline]
+| Quant
+| Import
+| https://github.com/ProteoWizard/pwiz/blob/master/pwiz_tools/Skyline/Program.cs[Apache-2.0]
+
+| Trans-Proteomic Pipeline (via http://proteowizard.sourceforge.net/[ProteoWizard])
+| Pipeline
+| Import & Export
+| https://sourceforge.net/projects/sashimi/[GPL-2.0 / LGPL-2.0]
+
+| https://github.com/Rappsilber-Laboratory/xiFDR[xiFDR]
+| Analysis
+| Import & Export
+| https://github.com/Rappsilber-Laboratory/xiFDR/blob/master/LICENSE[Apache-2.0]
+
+| https://github.com/Rappsilber-Laboratory/xiview[xiVIEW]
+| Visualisation
+| Import
+| https://github.com/Rappsilber-Laboratory/xiview/blob/main/LICENSE[AGPL-3.0]
+|===

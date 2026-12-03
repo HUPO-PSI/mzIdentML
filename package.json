@@ -1,0 +1,9 @@
+{
+  "name": "mzidentml-docs",
+  "private": true,
+  "dependencies": {
+    "@antora/cli": "3",
+    "@antora/lunr-extension": "1.0.0-alpha.13",
+    "@antora/site-generator": "3"
+  }
+}
