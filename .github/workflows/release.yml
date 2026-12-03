@@ -4,7 +4,8 @@ name: Spec Doc Release Workflow
 #
 #   1. validates the examples;
 #   2. creates the documentation branch vX.Y.Z from the tagged commit, with
-#      version 'X.Y.Z' and no prerelease in docs/mzidentml/antora.yml;
+#      version 'X.Y.Z' and no prerelease in docs/mzidentml/antora.yml (and
+#      spec-version / spec-basename to match, e.g. mzidentml-X.Y.Z);
 #   3. replaces the development branch vX.Y.Z-dev, if there is one, with
 #      vX.Y.(Z+1)-dev: same history, version bumped, prerelease -dev. Both
 #      vX.Y.Z and vX.Y.Z-dev would otherwise declare version X.Y.Z, which
@@ -94,13 +95,16 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
 
-          # Set the component version in antora.yml: <version> [<prerelease>].
+          # Set the component version in antora.yml: <version> [<prerelease>],
+          # and the spec-version label and spec-basename (PDF/DOCX name) with it.
           set_version() {
             sed -i -E "s/^version:.*/version: '$1'/" "${ANTORA}"
             sed -i '/^prerelease:/d' "${ANTORA}"
             if [ -n "${2:-}" ]; then
               sed -i "/^version:/a prerelease: $2" "${ANTORA}"
             fi
+            sed -i -E "s/^( *spec-version:).*/\\1 '$1${2:-}'/" "${ANTORA}"
+            sed -i -E "s/^( *spec-basename: *mzidentml-).*/\\1$1${2:-}/" "${ANTORA}"
             git add "${ANTORA}"
           }
 

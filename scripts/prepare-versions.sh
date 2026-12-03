@@ -9,7 +9,9 @@
 #      build-spec-docs.sh and puts them in its Antora attachments folder (they
 #      are never committed);
 #   3. writes the branch's last commit hash and date into its antora.yml, so the
-#      pages and the PDF/DOCX of each version name the commit they come from.
+#      pages and the PDF/DOCX of each version name the commit they come from;
+#   4. if the branch has "changes" pages (developers/pages/changes/), generates
+#      their content with its own gen-docs.sh (never committed either).
 #
 # Used by CI. It edits antora.yml in each worktree, so run it locally only in a
 # throwaway clone; for a local preview use scripts/build-site.sh instead.
@@ -51,4 +53,10 @@ for branch in "${BRANCHES[@]}"; do
     -e "s|^( *commit-hash:).*|\1 '${sha}'|" \
     -e "s|^( *build-date:).*|\1 '${date}'|" \
     "${component}/antora.yml"
+
+  # Only branches with changes pages: older ones (e.g. v1.3.0) have only a
+  # placeholder gen-docs.sh. It reads the commit hash and date written above.
+  if grep -qs '^:changes-from:' "${component}"/modules/developers/pages/changes/*.adoc; then
+    "${wt}/scripts/gen-docs.sh"
+  fi
 done

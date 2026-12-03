@@ -1,0 +1,13 @@
+= Changes from 1.3.0 to 1.3.1
+:changes-from: 1.3.0
+:changes-to: 1.3.1
+
+This page lists every change between mzIdentML 1.3.0 and 1.3.1 to the specification documents: the main text of the xref:specification.adoc[specification], its xref:specification.adoc#model-in-xml-schema[Model in XML Schema] section, and the xref:crosslinking.adoc[crosslinking extension].
+Each entry links to the changed section in a copy of the document with all changes marked, like tracked changes in a word processor:
+xref:changes/1.3.0-to-1.3.1-specification.adoc[specification] and xref:changes/1.3.0-to-1.3.1-crosslinking.adoc[crosslinking extension].
+
+Text [.chg-ins]#inserted# in 1.3.1 and text [.chg-del]#deleted# from 1.3.0 are marked as shown.
+The list is generated when the site is built, by comparing the rendered documents of both versions.
+Section numbers that only shifted are not counted as changes.
+
+include::partial$changes/1.3.0-to-1.3.1/summary.adoc[]

@@ -11,7 +11,7 @@ post-processing software and public databases.
 
 [%autowidth,cols="3*",frame=none,grid=none]
 |===
-|xref:developers:specification.adoc[Specification 1.3.0]
+|xref:developers:specification.adoc[Specification {spec-version}]
 |xref:ROOT:attachment${spec-basename}.pdf[PDF]
 |xref:ROOT:attachment${spec-basename}.docx[DOCX]
 

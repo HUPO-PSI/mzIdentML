@@ -53,9 +53,11 @@ jobs:
         # librsvg2-bin provides rsvg-convert, which pandoc shells out to when
         # rasterising SVG figures for DOCX output.  Without it the SVG is
         # embedded with no PNG fallback and renders blank outside recent Word.
+        # python3-lxml is for scripts/spec-diff.py (the "changes" pages, see
+        # scripts/gen-docs.sh).
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y pandoc librsvg2-bin
+          sudo apt-get install -y pandoc librsvg2-bin python3-lxml
 
       - name: Pull Asciidoctor Docker image
         run: docker pull asciidoctor/docker-asciidoctor:1

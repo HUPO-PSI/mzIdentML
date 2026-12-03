@@ -13,7 +13,9 @@
 #
 # The spec PDF/DOCX (Antora attachments, i.e. the per-version downloads) are
 # built automatically when missing; --with-spec forces a rebuild after the spec
-# sources change.
+# sources change. The content of the "changes" pages is regenerated on every
+# build (scripts/gen-docs.sh; needs Python 3 with lxml), so it always reflects
+# the working tree.
 
 set -euo pipefail
 
@@ -93,6 +95,13 @@ if [ "${WITH_SPEC}" = true ]; then
     -c "$(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo local)" \
     -d "$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
   echo "    Copied PDF/DOCX to ${ATTACHMENTS_DIR}"
+fi
+
+# Generate the content of the "changes" pages (comparison with the previous
+# version's branch, e.g. v1.3.0), when this branch has any.
+if grep -qs '^:changes-from:' "${ROOT}"/docs/mzidentml/modules/developers/pages/changes/*.adoc; then
+  echo "==> Generating changes documents..."
+  "${ROOT}/scripts/gen-docs.sh"
 fi
 
 # Same playbook, but reading only the current branch (HEAD) from this checkout. It sits next to
