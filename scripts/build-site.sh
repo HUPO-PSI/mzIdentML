@@ -12,8 +12,8 @@
 #   scripts/build-site.sh --with-spec  # rebuild the spec PDF/DOCX even if present
 #
 # The spec PDF/DOCX (Antora attachments, i.e. the per-version downloads) are
-# built automatically when missing; --with-spec forces a rebuild after the spec
-# sources change. The content of the "changes" pages is regenerated on every
+# built automatically when missing or older than their sources (the spec pages,
+# their figures, or build-spec-docs.sh); --with-spec forces a rebuild. The content of the "changes" pages is regenerated on every
 # build (scripts/gen-docs.sh; needs Python 3 with lxml), so it always reflects
 # the working tree.
 
@@ -40,7 +40,7 @@ for arg in "$@"; do
       echo "  --serve      Start a local HTTP server after building (requires Python 3)"
       echo "  --clean      Remove node_modules and reinstall before building"
       echo "  --with-spec  Rebuild the specification PDF/DOCX even if already present"
-      echo "               (they are built automatically when missing)"
+      echo "               (they are built automatically when missing or out of date)"
       exit 0
       ;;
   esac
@@ -85,6 +85,25 @@ if [ "${WITH_SPEC}" = false ]; then
       break
     fi
   done
+fi
+# Out of date: a source is newer than the oldest PDF/DOCX. build-spec-docs.sh
+# builds all of them together, from the pages (specification.adoc includes
+# _model-in-xml-schema.adoc) and the figures.
+if [ "${WITH_SPEC}" = false ]; then
+  oldest=""
+  for f in "${SPEC_NAMES[@]}"; do
+    for out in "${ATTACHMENTS_DIR}/${f}.pdf" "${ATTACHMENTS_DIR}/${f}.docx"; do
+      if [ -z "${oldest}" ] || [ "${out}" -ot "${oldest}" ]; then oldest="${out}"; fi
+    done
+  done
+  newer="$(find "${ROOT}/docs/mzidentml/modules/developers/pages" -maxdepth 1 -name '*.adoc' \
+             -newer "${oldest}" -print -quit)"
+  [ -n "${newer}" ] || newer="$(find "${ROOT}/docs/mzidentml/modules/developers/images/img" \
+             "${ROOT}/scripts/build-spec-docs.sh" -type f -newer "${oldest}" -print -quit)"
+  if [ -n "${newer}" ]; then
+    echo "==> Spec PDF/DOCX are older than ${newer#"${ROOT}/"}; rebuilding them."
+    WITH_SPEC=true
+  fi
 fi
 
 if [ "${WITH_SPEC}" = true ]; then
