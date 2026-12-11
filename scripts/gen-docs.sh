@@ -17,6 +17,8 @@
 # changes/<from>-to-<to>-specification.adoc and -crosslinking.adoc (tracked).
 # To document a new version step, add those three pages and a nav entry.
 #
+# The specification sources are specification_document/asciidoc/
+# (specification.adoc, _model-in-xml-schema.adoc, crosslinking.adoc).
 # No copy of an old specification is stored: each version is read from git.
 # A version X is read from
 #   1. this checkout (working tree, uncommitted edits included), if its
@@ -32,7 +34,8 @@
 # includes and attributes, ignores changes that only reflow the source, and
 # keeps tables and listings intact in the track-changes view.
 #
-# Limitations: figures come from this checkout's images folder, so a figure
+# Limitations: figures come from this checkout's specification_document/asciidoc/img/
+# (published as the developers module's images), so a figure
 # whose file changed in place is not shown as changed (a renamed one is).
 #
 # Used by prepare-versions.sh (CI) and build-site.sh (local preview).
@@ -45,7 +48,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
-PAGES_REL="docs/mzidentml/modules/developers/pages"
+# Where the specification sources are, and where they were before they moved
+# out of the Antora component (a version branch may still have them there).
+SOURCES_REL="specification_document/asciidoc"
+OLD_SOURCES_REL="docs/mzidentml/modules/developers/pages"
 MODULE="${ROOT}/docs/mzidentml/modules/developers"
 ANTORA_YML="${ROOT}/docs/mzidentml/antora.yml"
 CHANGES_PAGES="${MODULE}/pages/changes"
@@ -99,17 +105,21 @@ export_version() {
   local version="$1" dest="$2" ref
   mkdir -p "${dest}"
   if [ "${version}" = "${THIS_VERSION}" ]; then
-    cp "${MODULE}"/pages/*.adoc "${dest}/"
+    cp "${ROOT}/${SOURCES_REL}"/*.adoc "${dest}/"
     local branch dirty=""
     branch="$(git rev-parse --abbrev-ref HEAD)"
-    git diff --quiet HEAD -- "${PAGES_REL}" 2> /dev/null || dirty=", with uncommitted changes"
+    git diff --quiet HEAD -- "${SOURCES_REL}" 2> /dev/null || dirty=", with uncommitted changes"
     echo "this version (\`${branch}\` at \`$(git rev-parse --short HEAD)\`${dirty})"
     return
   fi
   for ref in "refs/heads/v${version}" "refs/remotes/origin/v${version}"; do
     if git rev-parse --verify --quiet "${ref}^{commit}" > /dev/null; then
-      # Strip docs/mzidentml/modules/developers/pages/.
-      git archive "${ref}" "${PAGES_REL}" | tar -x -C "${dest}" --strip-components=5
+      # Strip the folder path, leaving the documents at the top of ${dest}.
+      if git cat-file -e "${ref}:${SOURCES_REL}" 2> /dev/null; then
+        git archive "${ref}" "${SOURCES_REL}" | tar -x -C "${dest}" --strip-components=2
+      else
+        git archive "${ref}" "${OLD_SOURCES_REL}" | tar -x -C "${dest}" --strip-components=5
+      fi
       echo "\`v${version}\` at \`$(git rev-parse --short "${ref}")\`"
       return
     fi

@@ -11,11 +11,15 @@
 #   scripts/build-site.sh --clean  # remove node_modules before building (force reinstall)
 #   scripts/build-site.sh --with-spec  # rebuild the spec PDF/DOCX even if present
 #
-# The spec PDF/DOCX (Antora attachments, i.e. the per-version downloads) are
-# built automatically when missing or older than their sources (the spec pages,
-# their figures, or build-spec-docs.sh); --with-spec forces a rebuild. The content of the "changes" pages is regenerated on every
-# build (scripts/gen-docs.sh; needs Python 3 with lxml), so it always reflects
-# the working tree.
+# The spec PDF/DOCX (the per-version downloads) are built into
+# specification_document-releases/<version>/ when missing there or older than
+# their sources (specification_document/asciidoc/, its figures, or
+# build-spec-docs.sh), then copied into the Antora attachments folder;
+# --with-spec forces a rebuild. On a released branch those files are committed:
+# they are never rebuilt automatically, and a --with-spec rebuild shows up as
+# modified files in git. The content of the "changes" pages is regenerated on
+# every build (scripts/gen-docs.sh; needs Python 3 with lxml), so it always
+# reflects the working tree.
 
 set -euo pipefail
 
@@ -26,7 +30,6 @@ OUTPUT_DIR="${ROOT}/build/site"
 NODE_IMAGE="node:lts-alpine"
 SERVE=false
 WITH_SPEC=false
-ATTACHMENTS_DIR="${ROOT}/docs/mzidentml/modules/ROOT/attachments"
 CLEANUP=()
 trap 'rm -rf ${CLEANUP[@]+"${CLEANUP[@]}"}' EXIT
 
@@ -40,7 +43,9 @@ for arg in "$@"; do
       echo "  --serve      Start a local HTTP server after building (requires Python 3)"
       echo "  --clean      Remove node_modules and reinstall before building"
       echo "  --with-spec  Rebuild the specification PDF/DOCX even if already present"
-      echo "               (they are built automatically when missing or out of date)"
+      echo "               (they are built automatically when missing or out of date;"
+      echo "               on a released branch they are committed, so git will show"
+      echo "               them modified)"
       exit 0
       ;;
   esac
@@ -71,50 +76,41 @@ else
   echo "==> node_modules present, skipping npm install (use --clean to force reinstall)."
 fi
 
-# Build the spec PDF/DOCX when any is missing, so the download links resolve.
-# Their names are spec-basename / xl-basename in antora.yml (e.g. mzidentml-1.3.0).
-SPEC_NAMES=()
-for key in spec-basename xl-basename; do
-  SPEC_NAMES+=("$(sed -n "s/^ *${key}: *//p" "${ROOT}/docs/mzidentml/antora.yml" | tr -d "'\"")")
-done
-if [ "${WITH_SPEC}" = false ]; then
-  for f in "${SPEC_NAMES[@]}"; do
-    if [ ! -f "${ATTACHMENTS_DIR}/${f}.pdf" ] || [ ! -f "${ATTACHMENTS_DIR}/${f}.docx" ]; then
-      echo "==> Spec PDF/DOCX not found in ${ATTACHMENTS_DIR}; building them."
-      WITH_SPEC=true
-      break
-    fi
-  done
+# Build the spec PDF/DOCX into specification_document-releases/<version>/ when
+# any is missing there (a released version has them committed), then copy them
+# into the Antora attachments folder, so the download links resolve.
+if [ "${WITH_SPEC}" = false ] && ! "${ROOT}/scripts/copy-spec-docs.sh" --check "${ROOT}"; then
+  echo "==> Spec PDF/DOCX not found; building them."
+  WITH_SPEC=true
 fi
 # Out of date: a source is newer than the oldest PDF/DOCX. build-spec-docs.sh
-# builds all of them together, from the pages (specification.adoc includes
-# _model-in-xml-schema.adoc) and the figures.
+# builds all of them together, from the documents (specification.adoc includes
+# _model-in-xml-schema.adoc) and their figures. Not for files committed in git
+# (a released version's): a checkout's file times say nothing about them.
 if [ "${WITH_SPEC}" = false ]; then
-  oldest=""
-  for f in "${SPEC_NAMES[@]}"; do
-    for out in "${ATTACHMENTS_DIR}/${f}.pdf" "${ATTACHMENTS_DIR}/${f}.docx"; do
+  mapfile -t SPEC_FILES < <("${ROOT}/scripts/copy-spec-docs.sh" --list "${ROOT}")
+  if ! git -C "${ROOT}" ls-files --error-unmatch "${SPEC_FILES[@]}" > /dev/null 2>&1; then
+    oldest=""
+    for out in "${SPEC_FILES[@]}"; do
       if [ -z "${oldest}" ] || [ "${out}" -ot "${oldest}" ]; then oldest="${out}"; fi
     done
-  done
-  newer="$(find "${ROOT}/docs/mzidentml/modules/developers/pages" -maxdepth 1 -name '*.adoc' \
-             -newer "${oldest}" -print -quit)"
-  [ -n "${newer}" ] || newer="$(find "${ROOT}/docs/mzidentml/modules/developers/images/img" \
-             "${ROOT}/scripts/build-spec-docs.sh" -type f -newer "${oldest}" -print -quit)"
-  if [ -n "${newer}" ]; then
-    echo "==> Spec PDF/DOCX are older than ${newer#"${ROOT}/"}; rebuilding them."
-    WITH_SPEC=true
+    newer="$(find "${ROOT}/specification_document/asciidoc" "${ROOT}/scripts/build-spec-docs.sh" \
+               -type f \( -name '*.adoc' -o -path '*/img/*' -o -name build-spec-docs.sh \) \
+               -newer "${oldest}" -print -quit)"
+    if [ -n "${newer}" ]; then
+      echo "==> Spec PDF/DOCX are older than ${newer#"${ROOT}/"}; rebuilding them."
+      WITH_SPEC=true
+    fi
   fi
 fi
 
 if [ "${WITH_SPEC}" = true ]; then
   echo "==> Building specification PDF/DOCX..."
-  # Drop any left from earlier names, so the site only carries the current ones.
-  rm -f "${ATTACHMENTS_DIR}"/*.pdf "${ATTACHMENTS_DIR}"/*.docx
-  "${ROOT}/scripts/build-spec-docs.sh" -o "${ATTACHMENTS_DIR}" \
+  "${ROOT}/scripts/build-spec-docs.sh" \
     -c "$(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo local)" \
     -d "$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-  echo "    Copied PDF/DOCX to ${ATTACHMENTS_DIR}"
 fi
+"${ROOT}/scripts/copy-spec-docs.sh" "${ROOT}"
 
 # Generate the content of the "changes" pages (comparison with the previous
 # version's branch, e.g. v1.3.0), when this branch has any.

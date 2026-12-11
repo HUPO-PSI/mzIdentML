@@ -1,15 +1,21 @@
 #!/bin/bash
 # Build the standalone specification documents (PDF and DOCX) of this checkout.
 #
-# The specification sources are Antora pages under
-# docs/mzidentml/modules/developers/pages/ (specification.adoc, which includes
-# _model-in-xml-schema.adoc, and crosslinking.adoc), each a complete AsciiDoc
-# document. The PDF/DOCX are named after spec-basename and xl-basename in this
-# checkout's docs/mzidentml/antora.yml (e.g. mzidentml-1.3.0), which also link
-# them on the site. Their figures are the Antora images
-# under docs/mzidentml/modules/developers/images/img/. Both are copied into a
-# temporary folder, so that the documents find their figures at img/... as they
-# do in Antora, and built there:
+# The specification sources are in specification_document/asciidoc/
+# (specification.adoc, which includes _model-in-xml-schema.adoc, and
+# crosslinking.adoc), each a complete AsciiDoc document; the Antora Collector
+# extension publishes them as developers pages, and their figures (img/) as
+# developers images. The PDF/DOCX are named after spec-basename and xl-basename
+# in this checkout's docs/mzidentml/antora.yml (e.g. mzidentml-1.3.0), which also link
+# them on the site.
+#
+# They are written to specification_document-releases/<version>/, where
+# <version> is version (plus prerelease, if any) in antora.yml, e.g. 1.3.0 or
+# 1.3.1-dev. A released version's folder is committed on its vX.Y.Z branch by
+# release.yml, so the site copies those files rather than rebuilding them;
+# -dev folders are gitignored. scripts/copy-spec-docs.sh copies them into the
+# Antora attachments folder. The documents and their figures (img/) are copied
+# into a temporary folder and built there:
 #   PDF   asciidoctor-pdf (Docker image ASCIIDOCTOR_IMAGE);
 #   DOCX  asciidoctor to HTML (same image), then pandoc. HTML rather than
 #         DocBook, because pandoc's DocBook reader ignores image sizes and
@@ -20,42 +26,49 @@
 # Used by prepare-versions.sh (CI, every v* branch with its own copy of this
 # script) and build-site.sh (local preview). Needs Docker and pandoc.
 #
-# Usage: scripts/build-spec-docs.sh -o <output_dir> -c <commit_hash> -d <build_date>
-# Writes <output_dir>/<spec-basename>.{pdf,docx} and <output_dir>/<xl-basename>.{pdf,docx}.
+# Usage: scripts/build-spec-docs.sh -c <commit_hash> -d <build_date>
+# Writes <spec-basename>.{pdf,docx} and <xl-basename>.{pdf,docx} into
+# specification_document-releases/<version>/.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MODULE="${ROOT}/docs/mzidentml/modules/developers"
+SOURCES="${ROOT}/specification_document/asciidoc"
 ANTORA_YML="${ROOT}/docs/mzidentml/antora.yml"
 ASCIIDOCTOR_IMAGE="asciidoctor/docker-asciidoctor:1"
 # Source page (without .adoc) and the antora.yml attribute naming its PDF/DOCX.
 DOCS=("specification:spec-basename" "crosslinking:xl-basename")
 
 usage() {
-  echo "Usage: $0 -o <output_dir> -c <commit_hash> -d <build_date>" >&2
+  echo "Usage: $0 -c <commit_hash> -d <build_date>" >&2
   exit 1
 }
 
-OUT="" SHA="" DATE=""
-while getopts "o:c:d:h" opt; do
+SHA="" DATE=""
+while getopts "c:d:h" opt; do
   case "$opt" in
-    o) OUT="$OPTARG" ;;
     c) SHA="$OPTARG" ;;
     d) DATE="$OPTARG" ;;
     *) usage ;;
   esac
 done
 shift $((OPTIND - 1))
-[ -n "${OUT}" ] && [ -n "${SHA}" ] && [ -n "${DATE}" ] && [ "$#" -eq 0 ] || usage
+[ -n "${SHA}" ] && [ -n "${DATE}" ] && [ "$#" -eq 0 ] || usage
 command -v docker > /dev/null || { echo "ERROR: docker not found on PATH" >&2; exit 1; }
 command -v pandoc > /dev/null || { echo "ERROR: pandoc not found on PATH" >&2; exit 1; }
 
+# Value of a (possibly indented) key in antora.yml, without quotes.
+antora_value() { sed -n "s/^ *$1: *//p" "${ANTORA_YML}" | tr -d "'\""; }
+VERSION="$(antora_value version)$(antora_value prerelease)"
+[ -n "${VERSION}" ] || { echo "ERROR: version is not set in ${ANTORA_YML}" >&2; exit 1; }
+OUT="${ROOT}/specification_document-releases/${VERSION}"
+
 SRC="$(mktemp -d)"
 trap 'rm -rf "${SRC}"' EXIT
-# Copy all pages: specification.adoc includes _model-in-xml-schema.adoc.
-cp "${MODULE}"/pages/*.adoc "${SRC}/"
-cp -R "${MODULE}/images/img" "${SRC}/img"
+# Copy all sources (specification.adoc includes _model-in-xml-schema.adoc) and
+# the figures, which the documents find at img/...
+cp "${SOURCES}"/*.adoc "${SRC}/"
+cp -R "${SOURCES}/img" "${SRC}/img"
 mkdir -p "${SRC}/output" "${OUT}"
 
 # Run an Asciidoctor command (asciidoctor or asciidoctor-pdf) with the common
@@ -71,7 +84,7 @@ asciidoctor_run() {
 for doc in "${DOCS[@]}"; do
   page="${doc%%:*}"
   key="${doc#*:}"
-  name="$(sed -n "s/^ *${key}: *//p" "${ANTORA_YML}" | tr -d "'\"")"
+  name="$(antora_value "${key}")"
   if [ -z "${name}" ]; then
     echo "ERROR: ${key} is not set in ${ANTORA_YML}" >&2
     exit 1
@@ -90,3 +103,5 @@ for doc in "${DOCS[@]}"; do
 
   cp -v "${SRC}/output/${name}".{pdf,docx} "${OUT}/"
 done
+
+echo "==> Specification PDF/DOCX are in ${OUT}"

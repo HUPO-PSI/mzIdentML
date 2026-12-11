@@ -7,15 +7,33 @@ nav:
   - modules/users/nav.adoc
   - modules/developers/nav.adoc
   - modules/validation/nav.adoc
+# The specification sources (specification.adoc, which includes
+# _model-in-xml-schema.adoc, and crosslinking.adoc) and their figures (img/)
+# live in specification_document/asciidoc/, outside this component. The Antora
+# Collector extension (antora-playbook.yml) imports them into the developers
+# module at build time, the documents as pages and the figures as images, so the
+# pages keep their IDs and URLs (xref:developers:specification.adoc[]) and
+# image::img/...[] resolves as it does outside Antora. scan.dir is relative to
+# the repository root, into to this folder.
+ext:
+  collector:
+    scan:
+      - dir: specification_document/asciidoc
+        files: '*.adoc'
+        into: modules/developers/pages
+      - dir: specification_document/asciidoc
+        files: 'img/**'
+        into: modules/developers/images
 asciidoc:
   attributes:
     # The specification pages are standalone documents with :toc: left for their
     # PDF/DOCX. The site has its own page contents panel, so no in-page TOC here.
     toc: ~
     # Base names of the specification PDF/DOCX attachments (modules/ROOT/attachments/),
-    # built by scripts/build-spec-docs.sh from developers/pages/specification.adoc and
-    # crosslinking.adoc. Include the document's version. They are not committed:
-    # CI (scripts/prepare-versions.sh) and scripts/build-site.sh (when missing) build them.
+    # built by scripts/build-spec-docs.sh from specification_document/asciidoc/
+    # specification.adoc and crosslinking.adoc into specification_document-releases/<version>/
+    # (committed for a released version) and copied into attachments by
+    # scripts/copy-spec-docs.sh. Include the document's version.
     # Linked as xref:ROOT:attachment${spec-basename}.pdf[].
     # spec-version is this version as shown in labels (version + prerelease);
     # release.yml updates it and spec-basename on release.

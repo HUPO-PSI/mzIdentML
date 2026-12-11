@@ -18,7 +18,7 @@ content:
       branches: ['v*']
       # Read each branch from its git worktree when it has one (the main checkout
       # or a linked worktree), including untracked files. CI (scripts/prepare-versions.sh)
-      # gives every v* branch a worktree holding its freshly built PDF/DOCX.
+      # gives every v* branch a worktree holding its PDF/DOCX.
       worktrees: true
       start_path: docs/mzidentml
       edit_url: 'https://github.com/HUPO-PSI/mzIdentML/edit/{refname}/{path}'
@@ -31,6 +31,12 @@ ui:
 
 antora:
   extensions:
+    # Imports the specification sources from specification_document/asciidoc/
+    # (outside the component's start_path) as developers pages and images; configured per
+    # branch in docs/mzidentml/antora.yml (ext.collector).
+    - require: '@antora/collector-extension'
+    # Gives those imported pages an "Edit this page" URL (must follow the collector).
+    - require: ./docs/extensions/scanned-edit-url.js
     - require: '@antora/lunr-extension'
       index_latest_only: true
 
