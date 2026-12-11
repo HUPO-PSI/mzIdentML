@@ -1,5 +1,4 @@
 = Libraries
-:page-aliases: implementations.adoc
 :page-editable: true
 
 To work with mzIdentML in code it is best to use an existing library. For

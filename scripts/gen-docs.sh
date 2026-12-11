@@ -5,9 +5,9 @@
 # release is out.
 #
 # With every version on its own v* branch, the changes can be derived from git,
-# e.g.  git diff v1.3.0 v1.3.1-dev -- docs/mzidentml/modules/developers/pages/
+# e.g.  git diff v1.3.0 v1.3.1-dev -- specification_document/asciidoc/
 #
-# The specification sources are docs/mzidentml/modules/developers/pages/
+# The specification sources are specification_document/asciidoc/
 # (specification.adoc, _model-in-xml-schema.adoc, crosslinking.adoc). They are
 # edited in place: nothing needs regenerating after editing them.
 

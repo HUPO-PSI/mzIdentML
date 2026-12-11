@@ -1,10 +1,10 @@
 #!/bin/bash
 # Build the standalone specification documents (PDF and DOCX) of this checkout.
 #
-# The specification sources are Antora pages under
-# docs/mzidentml/modules/developers/pages/ (specification.adoc, which includes
-# _model-in-xml-schema.adoc, and crosslinking.adoc), each a complete AsciiDoc
-# document. The PDF/DOCX are named after spec-basename and xl-basename in this
+# The specification sources are in specification_document/asciidoc/
+# (specification.adoc, which includes _model-in-xml-schema.adoc, and
+# crosslinking.adoc), each a complete AsciiDoc document; the Antora Collector
+# extension publishes them as developers pages. The PDF/DOCX are named after spec-basename and xl-basename in this
 # checkout's docs/mzidentml/antora.yml (e.g. mzidentml-1.3.0), which also link
 # them on the site. Their figures are the Antora images
 # under docs/mzidentml/modules/developers/images/img/. Both are copied into a
@@ -26,6 +26,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SOURCES="${ROOT}/specification_document/asciidoc"
 MODULE="${ROOT}/docs/mzidentml/modules/developers"
 ANTORA_YML="${ROOT}/docs/mzidentml/antora.yml"
 ASCIIDOCTOR_IMAGE="asciidoctor/docker-asciidoctor:1"
@@ -53,8 +54,8 @@ command -v pandoc > /dev/null || { echo "ERROR: pandoc not found on PATH" >&2; e
 
 SRC="$(mktemp -d)"
 trap 'rm -rf "${SRC}"' EXIT
-# Copy all pages: specification.adoc includes _model-in-xml-schema.adoc.
-cp "${MODULE}"/pages/*.adoc "${SRC}/"
+# Copy all sources: specification.adoc includes _model-in-xml-schema.adoc.
+cp "${SOURCES}"/*.adoc "${SRC}/"
 cp -R "${MODULE}/images/img" "${SRC}/img"
 mkdir -p "${SRC}/output" "${OUT}"
 
