@@ -1,29 +1,42 @@
 name: Example File Validation Workflow
-# This workflow triggers on direct pushes to master or PRs affecting changes in the specified subdirectory
+# Validates every example file against its XML schema and - with the latest release of
+# https://github.com/HUPO-PSI/mzidentml-validator - semantically. Any failure fails the run.
+# Triggers on pushes to v* branches or PRs into them that touch the examples or what checks them.
 on:
   push:
     branches:
-      - master
+      - 'v*'
     paths:
-      - 'examples/**/**'
+      - 'examples/**'
+      - 'schema/**'
+      - 'scripts/validate.sh'
+      - '.github/workflows/validate.yml'
   pull_request:
     branches:
-      - master
+      - 'v*'
     paths:
-      - 'examples/**/**'
+      - 'examples/**'
+      - 'schema/**'
+      - 'scripts/validate.sh'
+      - '.github/workflows/validate.yml'
   workflow_dispatch:
   workflow_call:
 jobs:
   validate-examples:
-    runs-on: '${{ matrix.os }}'
-    strategy:
-      matrix:
-        os:
-          - ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v5
       - name: Install xmllint
         run: sudo apt-get update -qq && sudo apt-get install -y libxml2-utils
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Validate Examples
-        run: ./validate.sh
+        # Strict by default: schema errors, semantic messages, or not being able to run the
+        # semantic validator at all make this step fail.
+        run: scripts/validate.sh
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
