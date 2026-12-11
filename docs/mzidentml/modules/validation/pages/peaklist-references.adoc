@@ -1,0 +1,56 @@
+= Peaklist References
+
+An mzIdentML file does not contain the spectra that were searched. Instead, each
+spectrum identification refers back to a spectrum in a peak list file (for
+example mzML or MGF), through the `SpectraData` element and the `spectrumID`
+attribute of `SpectrumIdentificationResult`. The format of `spectrumID` is given
+by the spectrum ID format CV term on the `SpectraData` element. See
+xref:developers:specification.adoc[Specification] for the details.
+
+These references can be checked with any tool that reads all the spectra and throws an error if any are missing. The following example uses https://github.com/Rappsilber-Laboratory/mzidentml-reader[mzidentml-reader].
+
+
+== Example: checking with mzidentml-reader
+
+mzidentml-reader opens each peak list file named in a `SpectraData` element and
+looks up every `spectrumID` in it, so a wrong file name, an unsupported spectrum
+ID format or a reference to a spectrum that does not exist makes validation fail.
+
+Install it from PyPI:
+
+[source,bash]
+----
+pip install mzidentml-reader
+----
+
+Put the peak list files in the same directory as the mzIdentML file. Only the
+file name part of `SpectraData/@location` is used, so the directory in the
+location does not need to match. The peak lists can also be gzipped (`.gz`) or
+inside a `.zip` archive in that directory.
+
+Then validate the file with `-v`:
+
+[source,bash]
+----
+process_dataset -v ~/mydata/mymzid.mzid
+----
+
+Or validate every mzIdentML file in a directory:
+
+[source,bash]
+----
+process_dataset -v ~/mydata
+----
+
+The result is written to the console. If all references resolve, the run ends with:
+
+----
+SUCCESS! File /home/user/mydata/mymzid.mzid validation complete. Exciting.
+----
+
+Otherwise the error names the missing peak list file, or the spectrum that could
+not be found. mzidentml-reader stores the data in a temporary SQLite database
+while validating; use `-t <dir>` to choose where it is created.
+
+NOTE: Please report any problems with mzidentml-reader on its
+https://github.com/Rappsilber-Laboratory/mzidentml-reader/issues[issue tracker].

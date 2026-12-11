@@ -82,9 +82,11 @@ The search parameters other than the modifications searched.
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |unbounded |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |unbounded |A single user-defined parameter.
+|<<element-cvparam>> |0 |unbounded |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |unbounded |A single user-defined parameter.
 |===
+
+At least one <<element-cvparam>> or <<element-userparam>> is required; any number of either may be given, in any order.
 
 *Example Context:*
 
@@ -286,9 +288,11 @@ Ambiguous residues e.g. X can be specified by the Code attribute and a set of pa
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |unbounded |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |unbounded |A single user-defined parameter.
+|<<element-cvparam>> |0 |unbounded |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |unbounded |A single user-defined parameter.
 |===
+
+At least one <<element-cvparam>> or <<element-userparam>> is required; any number of either may be given, in any order.
 
 *Example Context:*
 
@@ -397,9 +401,11 @@ The parameters and settings for the protein detection given as CV terms.
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |unbounded |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |unbounded |A single user-defined parameter.
+|<<element-cvparam>> |0 |unbounded |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |unbounded |A single user-defined parameter.
 |===
+
+At least one <<element-cvparam>> or <<element-userparam>> is required; any number of either may be given, in any order.
 
 *Example Context:*
 
@@ -598,11 +604,13 @@ The complete set of Contacts (people and organisations) for this file.
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-person>> |1 |unbounded |A person's name and contact details.
+|<<element-person>> |0 |unbounded |A person's name and contact details.
 Any additional information such as the address, contact email etc. should be supplied using CV parameters or user parameters.
-|<<element-organization>> |1 |unbounded |Organizations are entities like companies, universities, government agencies.
+|<<element-organization>> |0 |unbounded |Organizations are entities like companies, universities, government agencies.
 Any additional information such as the address, email etc. should be supplied either as CV parameters or as user parameters.
 |===
+
+At least one <<element-person>> or <<element-organization>> is required; any number of either may be given, in any order.
 
 *Example Context:*
 
@@ -850,9 +858,11 @@ The database name may be given as a cvParam if it maps exactly to one of the rel
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |1 |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |1 |A single user-defined parameter.
+|<<element-cvparam>> |0 |1 |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |1 |A single user-defined parameter.
 |===
+
+Exactly one <<element-cvparam>> or <<element-userparam>> is required.
 
 *Example Context:*
 
@@ -1119,9 +1129,11 @@ The name of the enzyme from a CV.
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |unbounded |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |unbounded |A single user-defined parameter.
+|<<element-cvparam>> |0 |unbounded |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |unbounded |A single user-defined parameter.
 |===
+
+At least one <<element-cvparam>> or <<element-userparam>> is required; any number of either may be given, in any order.
 
 *Example Context:*
 
@@ -1211,9 +1223,11 @@ All sequences fulfilling the specifed criteria are excluded.
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |unbounded |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |unbounded |A single user-defined parameter.
+|<<element-cvparam>> |0 |unbounded |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |unbounded |A single user-defined parameter.
 |===
+
+At least one <<element-cvparam>> or <<element-userparam>> is required; any number of either may be given, in any order.
 
 *Example Context:*
 
@@ -1377,9 +1391,11 @@ The type of filter e.g. database taxonomy filter, pi filter, mw filter
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |1 |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |1 |A single user-defined parameter.
+|<<element-cvparam>> |0 |1 |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |1 |A single user-defined parameter.
 |===
+
+Exactly one <<element-cvparam>> or <<element-userparam>> is required.
 
 *Example Context:*
 
@@ -1554,9 +1570,11 @@ All sequences fulfilling the specifed criteria are included.
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |unbounded |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |unbounded |A single user-defined parameter.
+|<<element-cvparam>> |0 |unbounded |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |unbounded |A single user-defined parameter.
 |===
+
+At least one <<element-cvparam>> or <<element-userparam>> is required; any number of either may be given, in any order.
 
 *Example Context:*
 
@@ -3124,9 +3142,11 @@ The type of search performed e.g. PMF, Tag searches, MS-MS
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |1 |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |1 |A single user-defined parameter.
+|<<element-cvparam>> |0 |1 |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |1 |A single user-defined parameter.
 |===
+
+Exactly one <<element-cvparam>> or <<element-userparam>> is required.
 
 *Example Context:*
 
@@ -3252,9 +3272,11 @@ The name of the analysis software package, sourced from a CV if available.
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |1 |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |1 |A single user-defined parameter.
+|<<element-cvparam>> |0 |1 |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |1 |A single user-defined parameter.
 |===
+
+Exactly one <<element-cvparam>> or <<element-userparam>> is required.
 
 *Example Context:*
 
@@ -3973,9 +3995,11 @@ This should only be reported if the original amino acid is known i.e. it is not 
 [cols="3,2,2,5",options="header",]
 |===
 |*Subelement Name* |*minOccurs* |*maxOccurs* |*Definition*
-|<<element-cvparam>> |1 |unbounded |A single entry from an ontology or a controlled vocabulary.
-|<<element-userparam>> |1 |unbounded |A single user-defined parameter.
+|<<element-cvparam>> |0 |unbounded |A single entry from an ontology or a controlled vocabulary.
+|<<element-userparam>> |0 |unbounded |A single user-defined parameter.
 |===
+
+At least one <<element-cvparam>> or <<element-userparam>> is required; any number of either may be given, in any order.
 
 *Example Context:*
 
