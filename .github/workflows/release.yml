@@ -4,13 +4,16 @@ name: Spec Doc Release Workflow
 #
 #   1. validates the examples;
 #   2. creates the documentation branch vX.Y.Z from the tagged commit, with
-#      version 'X.Y.Z' and no prerelease in docs/mzidentml/antora.yml;
+#      version 'X.Y.Z' and no prerelease in docs/mzidentml/antora.yml, and
+#      builds and commits its specification PDF/DOCX in
+#      specification_document-releases/X.Y.Z/ (scripts/build-spec-docs.sh), so
+#      the site build copies these frozen files instead of rebuilding them;
 #   3. replaces the development branch vX.Y.Z-dev, if there is one, with
 #      vX.Y.(Z+1)-dev: same history, version bumped, prerelease -dev. Both
 #      vX.Y.Z and vX.Y.Z-dev would otherwise declare version X.Y.Z, which
 #      Antora rejects;
 #   4. rebuilds and deploys the site through ci.yml (all v* branches, each
-#      with its own PDF/DOCX, built by scripts/prepare-versions.sh; nothing is committed).
+#      with its own PDF/DOCX, copied or built by scripts/prepare-versions.sh).
 #
 # Releases with any other tag (e.g. the validator's mzIdentMLValidator_GUI_*)
 # are ignored.
@@ -72,6 +75,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Install dependencies for the specification PDF/DOCX
+        # As in ci.yml: pandoc, plus rsvg-convert for SVG figures in the DOCX.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y pandoc librsvg2-bin
+          docker pull asciidoctor/docker-asciidoctor:1
+
       - name: Create vX.Y.Z and replace vX.Y.Z-dev with vX.Y.(Z+1)-dev
         env:
           VERSION: ${{ github.event.release.tag_name }}
@@ -107,8 +117,14 @@ jobs:
           # The released version: the tagged commit, as a stable version.
           git switch --quiet -c "${REL}" "${GITHUB_SHA}"
           set_version "${VERSION}"
-          # Nothing to commit if the tagged commit already declares this version.
-          git diff --cached --quiet || git commit -m "release: ${VERSION}"
+          # Build its PDF/DOCX once, into specification_document-releases/X.Y.Z/,
+          # and commit them with the version. They name the tagged commit, which
+          # their text comes from (the site's pages name the release commit).
+          scripts/build-spec-docs.sh \
+            -c "$(git rev-parse --short "${GITHUB_SHA}")" \
+            -d "$(TZ=UTC git log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M:%S UTC' "${GITHUB_SHA}")"
+          git add -f "specification_document-releases/${VERSION}"
+          git commit -m "release: ${VERSION}"
           PUSH=("refs/heads/${REL}:refs/heads/${REL}")
 
           # The development version: vX.Y.Z-dev continues as vX.Y.(Z+1)-dev,

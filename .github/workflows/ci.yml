@@ -60,7 +60,7 @@ jobs:
       - name: Pull Asciidoctor Docker image
         run: docker pull asciidoctor/docker-asciidoctor:1
 
-      - name: Build each version's specification PDF/DOCX
+      - name: Build or copy each version's specification PDF/DOCX
         run: scripts/prepare-versions.sh
         shell: bash
 

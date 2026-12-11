@@ -11,9 +11,11 @@
 #   scripts/build-site.sh --clean  # remove node_modules before building (force reinstall)
 #   scripts/build-site.sh --with-spec  # rebuild the spec PDF/DOCX even if present
 #
-# The spec PDF/DOCX (Antora attachments, i.e. the per-version downloads) are
-# built automatically when missing; --with-spec forces a rebuild after the spec
-# sources change.
+# The spec PDF/DOCX (the per-version downloads) are built into
+# specification_document-releases/<version>/ when missing there, then copied into
+# the Antora attachments folder; --with-spec forces a rebuild after the spec
+# sources change. On a released branch those files are committed, so a rebuild
+# shows up as modified files in git.
 
 set -euo pipefail
 
@@ -24,7 +26,6 @@ OUTPUT_DIR="${ROOT}/build/site"
 NODE_IMAGE="node:lts-alpine"
 SERVE=false
 WITH_SPEC=false
-ATTACHMENTS_DIR="${ROOT}/docs/mzidentml/modules/ROOT/attachments"
 CLEANUP=()
 trap 'rm -rf ${CLEANUP[@]+"${CLEANUP[@]}"}' EXIT
 
@@ -38,7 +39,8 @@ for arg in "$@"; do
       echo "  --serve      Start a local HTTP server after building (requires Python 3)"
       echo "  --clean      Remove node_modules and reinstall before building"
       echo "  --with-spec  Rebuild the specification PDF/DOCX even if already present"
-      echo "               (they are built automatically when missing)"
+      echo "               (they are built automatically when missing; on a released"
+      echo "               branch they are committed, so git will show them modified)"
       exit 0
       ;;
   esac
@@ -69,31 +71,21 @@ else
   echo "==> node_modules present, skipping npm install (use --clean to force reinstall)."
 fi
 
-# Build the spec PDF/DOCX when any is missing, so the download links resolve.
-# Their names are spec-basename / xl-basename in antora.yml (e.g. mzidentml-1.3.0).
-SPEC_NAMES=()
-for key in spec-basename xl-basename; do
-  SPEC_NAMES+=("$(sed -n "s/^ *${key}: *//p" "${ROOT}/docs/mzidentml/antora.yml" | tr -d "'\"")")
-done
-if [ "${WITH_SPEC}" = false ]; then
-  for f in "${SPEC_NAMES[@]}"; do
-    if [ ! -f "${ATTACHMENTS_DIR}/${f}.pdf" ] || [ ! -f "${ATTACHMENTS_DIR}/${f}.docx" ]; then
-      echo "==> Spec PDF/DOCX not found in ${ATTACHMENTS_DIR}; building them."
-      WITH_SPEC=true
-      break
-    fi
-  done
+# Build the spec PDF/DOCX into specification_document-releases/<version>/ when
+# any is missing there (a released version has them committed), then copy them
+# into the Antora attachments folder, so the download links resolve.
+if [ "${WITH_SPEC}" = false ] && ! "${ROOT}/scripts/copy-spec-docs.sh" --check "${ROOT}"; then
+  echo "==> Spec PDF/DOCX not found; building them."
+  WITH_SPEC=true
 fi
 
 if [ "${WITH_SPEC}" = true ]; then
   echo "==> Building specification PDF/DOCX..."
-  # Drop any left from earlier names, so the site only carries the current ones.
-  rm -f "${ATTACHMENTS_DIR}"/*.pdf "${ATTACHMENTS_DIR}"/*.docx
-  "${ROOT}/scripts/build-spec-docs.sh" -o "${ATTACHMENTS_DIR}" \
+  "${ROOT}/scripts/build-spec-docs.sh" \
     -c "$(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo local)" \
     -d "$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-  echo "    Copied PDF/DOCX to ${ATTACHMENTS_DIR}"
 fi
+"${ROOT}/scripts/copy-spec-docs.sh" "${ROOT}"
 
 # Same playbook, but reading only the current branch (HEAD) from this checkout. It sits next to
 # antora-playbook.yml because Antora resolves the playbook's paths relative to it.

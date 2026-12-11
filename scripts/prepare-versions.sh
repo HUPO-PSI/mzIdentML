@@ -5,11 +5,15 @@
 # For each local v* branch this:
 #   1. uses the current checkout if it is that branch, otherwise adds a linked
 #      worktree for it under build/worktrees/<branch>;
-#   2. builds that branch's specification PDF/DOCX with its own
-#      build-spec-docs.sh and puts them in its Antora attachments folder (they
-#      are never committed);
+#   2. puts that branch's specification PDF/DOCX in its Antora attachments
+#      folder, with its own copy-spec-docs.sh, from its
+#      specification_document-releases/<version>/. A released branch has them
+#      committed there (by release.yml), so they are copied, not rebuilt; any
+#      other branch has them built there first with its own build-spec-docs.sh;
 #   3. writes the branch's last commit hash and date into its antora.yml, so the
 #      pages and the PDF/DOCX of each version name the commit they come from.
+#      (A released version's committed PDF/DOCX name the tagged commit, which
+#      their text comes from; its pages name the release commit on top of it.)
 #
 # Used by CI. It edits antora.yml in each worktree, so run it locally only in a
 # throwaway clone; for a local preview use scripts/build-site.sh instead.
@@ -41,11 +45,12 @@ for branch in "${BRANCHES[@]}"; do
   sha="$(git rev-parse --short "refs/heads/${branch}")"
   date="$(TZ=UTC git log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M:%S UTC' "refs/heads/${branch}")"
   component="${wt}/docs/mzidentml"
-  attachments="${component}/modules/ROOT/attachments"
-  mkdir -p "${attachments}"
 
   # Named after spec-basename / xl-basename in the branch's antora.yml.
-  "${wt}/scripts/build-spec-docs.sh" -o "${attachments}" -c "${sha}" -d "${date}"
+  if ! "${wt}/scripts/copy-spec-docs.sh" --check "${wt}"; then
+    "${wt}/scripts/build-spec-docs.sh" -c "${sha}" -d "${date}"
+  fi
+  "${wt}/scripts/copy-spec-docs.sh" "${wt}"
 
   sed -i -E \
     -e "s|^( *commit-hash:).*|\1 '${sha}'|" \

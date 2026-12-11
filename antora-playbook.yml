@@ -18,7 +18,7 @@ content:
       branches: ['v*']
       # Read each branch from its git worktree when it has one (the main checkout
       # or a linked worktree), including untracked files. CI (scripts/prepare-versions.sh)
-      # gives every v* branch a worktree holding its freshly built PDF/DOCX.
+      # gives every v* branch a worktree holding its PDF/DOCX.
       worktrees: true
       start_path: docs/mzidentml
       edit_url: 'https://github.com/HUPO-PSI/mzIdentML/edit/{refname}/{path}'
