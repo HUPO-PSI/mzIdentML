@@ -15,7 +15,6 @@
 
 //GitHub specific settings
 ifdef::env-github[]
-:imagesdir: ../../docs/mzidentml/modules/developers/images
 :tip-caption: :bulb:
 :note-caption: :information_source:
 :important-caption: :heavy_exclamation_mark:

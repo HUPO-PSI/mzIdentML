@@ -1,1 +1,0 @@
-For specification versions from 1.3.0 onwards see [hupo-psi.github.io/mzIdentML](https://hupo-psi.github.io/mzIdentML).

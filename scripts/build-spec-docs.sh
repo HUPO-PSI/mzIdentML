@@ -4,8 +4,9 @@
 # The specification sources are in specification_document/asciidoc/
 # (specification.adoc, which includes _model-in-xml-schema.adoc, and
 # crosslinking.adoc), each a complete AsciiDoc document; the Antora Collector
-# extension publishes them as developers pages. The PDF/DOCX are named after spec-basename and xl-basename in this
-# checkout's docs/mzidentml/antora.yml (e.g. mzidentml-1.3.0), which also link
+# extension publishes them as developers pages, and their figures (img/) as
+# developers images. The PDF/DOCX are named after spec-basename and xl-basename
+# in this checkout's docs/mzidentml/antora.yml (e.g. mzidentml-1.3.0), which also link
 # them on the site.
 #
 # They are written to specification_document-releases/<version>/, where
@@ -13,10 +14,8 @@
 # 1.3.1-dev. A released version's folder is committed on its vX.Y.Z branch by
 # release.yml, so the site copies those files rather than rebuilding them;
 # -dev folders are gitignored. scripts/copy-spec-docs.sh copies them into the
-# Antora attachments folder. Their figures are the Antora images
-# under docs/mzidentml/modules/developers/images/img/. Both are copied into a
-# temporary folder, so that the documents find their figures at img/... as they
-# do in Antora, and built there:
+# Antora attachments folder. The documents and their figures (img/) are copied
+# into a temporary folder and built there:
 #   PDF   asciidoctor-pdf (Docker image ASCIIDOCTOR_IMAGE);
 #   DOCX  asciidoctor to HTML (same image), then pandoc. HTML rather than
 #         DocBook, because pandoc's DocBook reader ignores image sizes and
@@ -35,7 +34,6 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCES="${ROOT}/specification_document/asciidoc"
-MODULE="${ROOT}/docs/mzidentml/modules/developers"
 ANTORA_YML="${ROOT}/docs/mzidentml/antora.yml"
 ASCIIDOCTOR_IMAGE="asciidoctor/docker-asciidoctor:1"
 # Source page (without .adoc) and the antora.yml attribute naming its PDF/DOCX.
@@ -67,9 +65,10 @@ OUT="${ROOT}/specification_document-releases/${VERSION}"
 
 SRC="$(mktemp -d)"
 trap 'rm -rf "${SRC}"' EXIT
-# Copy all sources: specification.adoc includes _model-in-xml-schema.adoc.
+# Copy all sources (specification.adoc includes _model-in-xml-schema.adoc) and
+# the figures, which the documents find at img/...
 cp "${SOURCES}"/*.adoc "${SRC}/"
-cp -R "${MODULE}/images/img" "${SRC}/img"
+cp -R "${SOURCES}/img" "${SRC}/img"
 mkdir -p "${SRC}/output" "${OUT}"
 
 # Run an Asciidoctor command (asciidoctor or asciidoctor-pdf) with the common

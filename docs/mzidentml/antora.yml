@@ -7,17 +7,22 @@ nav:
   - modules/developers/nav.adoc
   - modules/validation/nav.adoc
 # The specification sources (specification.adoc, which includes
-# _model-in-xml-schema.adoc, and crosslinking.adoc) live in
-# specification_document/asciidoc/, outside this component. The Antora Collector
-# extension (antora-playbook.yml) imports them as developers pages, so they keep
-# their page IDs and URLs (xref:developers:specification.adoc[]). scan.dir is
-# relative to the repository root, into to this folder.
+# _model-in-xml-schema.adoc, and crosslinking.adoc) and their figures (img/)
+# live in specification_document/asciidoc/, outside this component. The Antora
+# Collector extension (antora-playbook.yml) imports them into the developers
+# module at build time, the documents as pages and the figures as images, so the
+# pages keep their IDs and URLs (xref:developers:specification.adoc[]) and
+# image::img/...[] resolves as it does outside Antora. scan.dir is relative to
+# the repository root, into to this folder.
 ext:
   collector:
     scan:
-      dir: specification_document/asciidoc
-      files: '*.adoc'
-      into: modules/developers/pages
+      - dir: specification_document/asciidoc
+        files: '*.adoc'
+        into: modules/developers/pages
+      - dir: specification_document/asciidoc
+        files: 'img/**'
+        into: modules/developers/images
 asciidoc:
   attributes:
     # The specification pages are standalone documents with :toc: left for their
