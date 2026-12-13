@@ -1,0 +1,20 @@
+= Example Files
+:page-aliases: users:examples.adoc
+
+The mzIdentML repository includes example files that exercise
+different features of the format:
+  https://github.com/HUPO-PSI/mzIdentML/tree/HEAD/examples[HUPO-PSI/mzIdentML/examples]
+
+== Contributing Examples
+
+If you have a dataset that illustrates a scenario not covered
+by the existing examples, please open a pull request against the
+https://github.com/HUPO-PSI/mzIdentML[mzIdentML repository] that adds your
+example file to the
+https://github.com/HUPO-PSI/mzIdentML/tree/HEAD/examples[`examples/`] folder,
+together with a brief description of what it demonstrates.
+
+IMPORTANT: Contributed examples must be *schema valid and semantically valid*. Check your files with the
+xref:validation:semantic-validator.adoc[semantic validator] and fix any errors before
+opening the pull request. The semantic validator checks the file against the
+schema as well.

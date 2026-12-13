@@ -1,0 +1,7 @@
+{{!-- Released versions (no prerelease in antora.yml) are fixed: no link to edit them on GitHub,
+     except pages that set :page-editable: true (lists that stay open to additions, e.g. tools and libraries). --}}
+{{#if (and page.editUrl (or page.componentVersion.prerelease page.attributes.editable) (or env.FORCE_SHOW_EDIT_PAGE_LINK (not page.origin.private)))}}
+<div class="edit-this-page adt-edit-this-page">
+  <a class="adt-edit-this-page-link" href="{{page.editUrl}}"><span class="adt-edit-github-icon" aria-hidden="true">{{> adt-icon-github-inline}}</span> Edit this page</a>
+</div>
+{{/if}}
