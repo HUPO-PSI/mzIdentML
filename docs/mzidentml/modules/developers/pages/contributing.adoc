@@ -1,0 +1,16 @@
+= Contributing
+
+mzIdentML is an open, community-driven HUPO-PSI standard. Proposals, corrections,
+and discussion are welcome.
+
+== Reporting Issues
+
+Use the https://github.com/HUPO-PSI/mzIdentML/issues[issue tracker] to report
+errors in the specification, schema, or documentation, or to propose changes to
+the format.
+
+== Proposing Format Changes
+
+Substantive changes to the format follow the
+https://www.psidev.info/page/hupo-psi-standards-process[HUPO-PSI standards process].
+(Open an issue to start the discussion first.)

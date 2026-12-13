@@ -5,6 +5,10 @@
 
 A large number of different proteomics search engines are available that produce output in a variety of different formats. It is intended that **mzIdentML** will provide a common format for the export of identification results from any search engine, as well as an import format for post-processing software and public databases. 
 
+## Documentation
+
+📖 **The full mzIdentML documentation is published at [hupo-psi.github.io/mzIdentML](https://hupo-psi.github.io/mzIdentML).**
+
 ## Citing mzIdentML
 When you use mzIdentML format, please cite the following publications:
 
@@ -24,24 +28,21 @@ Jones A.R., Eisenacher M., Mayer G., Kohlbacher O., Siepen J., Hubbard S.J., Sel
 
   Schema 
 - [XSD Version](schema/mzIdentML1.3.0.xsd)
-- [html Version](https://HUPO-PSI.github.io/mzIdentML/schema_html/mzIdentML1.3.0.html)
 
   Specification document
-- [HTML Version](https://HUPO-PSI.github.io/mzIdentML/mzidentml.html)
-- [PDF Download](https://HUPO-PSI.github.io/mzIdentML/mzidentml.pdf)
-- [DOCBOOK XML Download](https://HUPO-PSI.github.io/mzIdentML/mzidentml.xml)
-- [DOCX Download](https://HUPO-PSI.github.io/mzIdentML/mzidentml.docx)
+- [HTML Version](https://hupo-psi.github.io/mzIdentML/mzidentml/1.3.0/developers/specification.html)
+- [PDF Download](https://github.com/HUPO-PSI/mzIdentML/blob/master/specification_document-releases/specdoc1_3/mzIdentML1.3.0-release.pdf)
+- [DOCX Download](https://hupo-psi.github.io/mzIdentML/mzidentml/1.3.0/_attachments/mzidentml-1.3.0.docx)
 
   Crosslinking extension
-- [HTML Version](https://HUPO-PSI.github.io/mzIdentML/crosslinking_ext.html)
-- [PDF Download](https://HUPO-PSI.github.io/mzIdentML/crosslinking_ext.pdf)
-- [DOCBOOK XML Download](https://HUPO-PSI.github.io/mzIdentML/crosslinking_ext.xml)
-- [DOCX Download](https://HUPO-PSI.github.io/mzIdentML/crosslinking_ext.docx)
+- [HTML Version](https://hupo-psi.github.io/mzIdentML/mzidentml/1.3.0/developers/crosslinking.html)
+- [PDF Download](https://github.com/HUPO-PSI/mzIdentML/blob/master/specification_document-releases/specdoc1_3/mzIdentML%201.3.0%20Crosslinking%20Extension%201.0.0%20release.pdf)
+- [DOCX Download](https://hupo-psi.github.io/mzIdentML/mzidentml/1.3.0/_attachments/crosslinking_ext-1.0.0.docx)
 
 **Version 1.2.0 (April 2017) - Still supported:**
 
   Specification document
-  > Specification document [docx](https://github.com/HUPO-PSI/mzIdentML/blob/master/specification_document-releases/specdoc1_1/mzIdentML1.1.0.doc),
+  > Specification document [docx](https://github.com/HUPO-PSI/mzIdentML/blob/master/specification_document-releases/specdoc1_2/mzIdentML1%202.0-release.docx), [pdf](https://github.com/HUPO-PSI/mzIdentML/blob/master/specification_document-releases/specdoc1_2/mzIdentML1%202.0-release.pdf)
 
   Validator:
   > Validator (Java) (https://github.com/HUPO-PSI/mzIdentML/releases)
@@ -60,5 +61,3 @@ https://github.com/HUPO-PSI/mzIdentML/tree/master/examples
 )
 
 ## Tools, Libraries, readers and exporters - see (http://www.psidev.info/tools-implementing-mzidentml)
-
-
